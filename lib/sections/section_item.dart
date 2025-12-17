@@ -104,14 +104,6 @@ class _SectionItemState extends State<SectionItem> {
                         label: 'Quiz',
                         onPressed: () {},
                       ),
-                      SizedBox(width: 16),
-                      SectionItemButton(
-                        icon: Icons.download_rounded,
-                        label: 'Télécharger',
-                        onPressed: () {
-                          // Handle download action
-                        },
-                      ),
                     ],
                   ),
                 ),
@@ -143,14 +135,14 @@ class SectionItemButton extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.orange, width: 1),
+          border: Border.all(color: Colors.white, width: 1),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           children: [
-            Icon(icon, size: 16, color: Colors.orange),
+            Icon(icon, size: 16, color: Colors.white),
             SizedBox(width: 4),
-            Text(label, style: TextStyle(color: Colors.orange, fontSize: 14)),
+            Text(label, style: TextStyle(color: Colors.white, fontSize: 14)),
           ],
         ),
       ),
