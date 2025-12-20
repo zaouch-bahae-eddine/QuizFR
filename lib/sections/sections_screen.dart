@@ -78,6 +78,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
     setState(() {
       if (selectedSectionId == id) {
         selectedSectionId = null;
+        widget.audioManager.stop();
         return;
       }
       selectedSectionId = id;

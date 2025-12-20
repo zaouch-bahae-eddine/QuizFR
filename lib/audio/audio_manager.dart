@@ -41,6 +41,10 @@ class AudioManager {
     getIt<AudioHandler>().pause();
   }
 
+  void stop() {
+    getIt<AudioHandler>().stop();
+  }
+
   void seek(Duration position) {
     getIt<AudioHandler>().seek(position);
   }
@@ -65,5 +69,9 @@ class AudioManager {
 
     getIt<AudioHandler>().skipToQueueItem(currentPlayed);
     getIt<AudioHandler>().play();
+  }
+
+  int getCurrentIndex() {
+    return currentPlayed;
   }
 }
