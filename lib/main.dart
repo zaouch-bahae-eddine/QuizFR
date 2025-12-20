@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:naturalisation/home/home_screen.dart';
+import 'package:naturalisation/services/service_locator.dart';
 
 void main() {
+  setupServiceLocator();
   runApp(const MyApp());
 }
 
