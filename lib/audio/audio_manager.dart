@@ -21,6 +21,7 @@ class AudioManager {
           album: 'Chapter $chapterId',
           title: audio.title,
           extras: {'url': audio.url},
+          artUri: Uri.parse('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuLyRmorxtmxnjfe60P4ygPYA214_9MXaSF4W2cjsZTwHUS-oX8e8zIlTbPr9n9YWsIzoyOXY5GFpR-mxtEjkbWZAuUIJd3FGD9nMaT3o&s=10'),
         ),
       ),
     );

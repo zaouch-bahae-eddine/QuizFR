@@ -1,8 +1,12 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:naturalisation/services/service_locator.dart';
+import 'package:audio_session/audio_session.dart';
 
 Future<AudioHandler> initAudioService() async {
+  //  final session = await AudioSession.instance;
+  //  await session.configure(const AudioSessionConfiguration.music());
+
+  print('Initializing Audio Service');
   return await AudioService.init(
     builder: () => MyAudioHandler(),
     config: const AudioServiceConfig(
@@ -17,42 +21,63 @@ Future<AudioHandler> initAudioService() async {
 class MyAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   final _player = AudioPlayer(); // e.g. just_audio
 
-  // The most common callbacks:
-  @override
-  Future<void> play() {
-    print('Playing audio!!!!!!!!!!!!!!!!!!!!!!');
-    super.play();
-    return _player.play();
+  MyAudioHandler() {
+    // Listen to stats from the audio player and forward them to AudioService clients.
+    _player.playerStateStream.listen((state) {
+      final playing = state.playing;
+      final processingState = {
+        ProcessingState.idle: AudioProcessingState.idle,
+        ProcessingState.loading: AudioProcessingState.loading,
+        ProcessingState.buffering: AudioProcessingState.buffering,
+        ProcessingState.ready: AudioProcessingState.ready,
+        ProcessingState.completed: AudioProcessingState.completed,
+      }[_player.processingState]!;
+
+      playbackState.add(
+        playbackState.value.copyWith(
+          controls: [
+            MediaControl.skipToPrevious,
+            if (playing) MediaControl.pause else MediaControl.play,
+            MediaControl.stop,
+            MediaControl.skipToNext,
+          ],
+          systemActions: const {
+            MediaAction.seek,
+            MediaAction.seekForward,
+            MediaAction.seekBackward,
+          },
+          androidCompactActionIndices: const [0, 1, 3],
+          processingState: processingState,
+          playing: playing,
+          updatePosition: _player.position,
+          bufferedPosition: _player.bufferedPosition,
+        ),
+      );
+    });
   }
 
   @override
-  Future<void> pause() {
-    super.pause();
-    return _player.pause();
-  }
+  Future<void> play() => _player.play();
 
   @override
-  Future<void> stop() {
-    super.stop();
-    return _player.stop();
-  }
+  Future<void> pause() => _player.pause();
 
   @override
-  Future<void> seek(Duration position) {
-    super.seek(position);
-    return _player.seek(position);
-  }
+  Future<void> stop() => _player.stop();
+
+  @override
+  Future<void> seek(Duration position) => _player.seek(position);
 
   @override
   Future<void> skipToQueueItem(int i) {
-    print('Skipping to queue item: $i ${queue.value[i]}');
-    super.skipToQueueItem(i);
-    return _player.seek(Duration.zero, index: i);
+    _player.seek(Duration.zero, index: i);
+    mediaItem.add(queue.value[i].copyWith(duration: _player.duration));
+    return Future.value();
   }
 
   @override
   Future<void> updateQueue(List<MediaItem> newQueue) async {
-    super.updateQueue(newQueue);
+    queue.add(newQueue);
     await _player.setAudioSources(
       newQueue.map((item) {
         final url = item.extras?['url'] as String;

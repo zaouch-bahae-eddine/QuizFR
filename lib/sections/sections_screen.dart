@@ -61,7 +61,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
           AnimatedPositioned(
             duration: Duration(milliseconds: 360),
             curve: Curves.easeInOutCirc,
-            bottom: selectedSectionId != null ? 0 : -160,
+            bottom: selectedSectionId != null ? 0 : 0,
             left: 0,
             right: 0,
             child: AudioComponent(
