@@ -1,15 +1,16 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
-import 'package:naturalisation/audio/audio_manager.dart';
 import 'package:naturalisation/home/chapter.dart';
 import 'package:naturalisation/sections/section_header_delegate.dart';
 import 'package:naturalisation/sections/section_item.dart';
 import 'package:naturalisation/audio/audio_component.dart';
+import 'package:naturalisation/services/service_locator.dart';
+
 class SectionsScreen extends StatefulWidget {
   final Chapter chapter;
-  final AudioManager audioManager = AudioManager();
 
   SectionsScreen({super.key, required this.chapter}) {
-    audioManager.loadAudioPlaylist(chapter.id);
+    getIt<AudioHandler as AppAudioHandler>().loadAudioPlaylist(chapter.id);
   }
 
   @override
@@ -64,9 +65,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
             bottom: selectedSectionId != null ? 0 : 0,
             left: 0,
             right: 0,
-            child: AudioComponent(
-              audioFile: 'test_audio.mp3',
-            ),
+            child: AudioComponent(),
           ),
         ],
       ),
@@ -78,14 +77,15 @@ class _SectionsScreenState extends State<SectionsScreen> {
     setState(() {
       if (selectedSectionId == id) {
         selectedSectionId = null;
-        widget.audioManager.stop();
+        getIt<AudioHandler>().stop();
         return;
       }
       selectedSectionId = id;
       // You can add logic here to play the audio associated with the selected section
       final selectedSection = sections.firstWhere((section) => section['id'] == id);
       print('Playing audio: ${selectedSection['audio']}');
-      widget.audioManager.play(id - 1);
+      getIt<AudioHandler>().skipToQueueItem(id - 1);
+      getIt<AudioHandler>().play();
     });
   }
 }

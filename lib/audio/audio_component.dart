@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:naturalisation/services/service_locator.dart';
 
 class AudioComponent extends StatefulWidget {
-  final String audioFile;
-  const AudioComponent({super.key, required this.audioFile});
+  const AudioComponent({super.key});
 
   @override
   State<AudioComponent> createState() => _AudioComponentState();
@@ -25,7 +24,7 @@ class _AudioComponentState extends State<AudioComponent> {
         color: Colors.blueGrey,
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
@@ -35,23 +34,42 @@ class _AudioComponentState extends State<AudioComponent> {
             margin: EdgeInsets.all(16),
             child: Icon(Icons.music_note),
           ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                'Audio Title',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  'Audio Title',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              SizedBox(height: 8),
-              AudioSlider(),
-              SizedBox(height: 8),
-              PlayButton(),
-            ],
+                SizedBox(height: 8),
+                AudioSlider(),
+                SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      icon: Icon(Icons.skip_previous, color: Colors.white),
+                      onPressed: () {
+                        getIt<AudioHandler>().skipToPrevious();
+                      },
+                    ),
+                    PlayButton(),
+                    IconButton(
+                      icon: Icon(Icons.skip_next, color: Colors.white),
+                      onPressed: () {
+                        getIt<AudioHandler>().skipToNext();
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
