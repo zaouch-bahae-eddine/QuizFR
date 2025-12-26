@@ -91,7 +91,6 @@ class _AudioSliderStateful extends State<AudioSlider> {
       stream: getIt<AudioHandler>().mediaItem,
       builder: (context, mediaSnap) {
         final total = mediaSnap.data?.duration ?? Duration.zero;
-
         return StreamBuilder<Duration>(
           stream: AudioService.position,
           builder: (context, posSnap) {
@@ -102,7 +101,6 @@ class _AudioSliderStateful extends State<AudioSlider> {
               double.infinity,
             );
             final valMs = pos.inMilliseconds.toDouble().clamp(0, maxMs);
-
             return Slider(
               value: valMs.toDouble(),
               max: maxMs.toDouble(),

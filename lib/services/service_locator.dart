@@ -6,5 +6,5 @@ import 'package:naturalisation/audio/audio_handler.dart';
 final getIt = GetIt.instance;
 
 Future<void> setupServiceLocator() async {
-  getIt.registerSingleton<AppAudioHandler>(AppAudioHandler());
+  getIt.registerSingleton<AudioHandler>(await initAudioService());
 }

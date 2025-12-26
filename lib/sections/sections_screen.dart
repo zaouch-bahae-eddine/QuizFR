@@ -1,5 +1,6 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:naturalisation/audio/audio_handler.dart';
 import 'package:naturalisation/home/chapter.dart';
 import 'package:naturalisation/sections/section_header_delegate.dart';
 import 'package:naturalisation/sections/section_item.dart';
@@ -10,7 +11,7 @@ class SectionsScreen extends StatefulWidget {
   final Chapter chapter;
 
   SectionsScreen({super.key, required this.chapter}) {
-    getIt<AudioHandler as AppAudioHandler>().loadAudioPlaylist(chapter.id);
+    (getIt<AudioHandler>() as AppAudioHandler).loadAudioPlaylist(chapter.id);
   }
 
   @override

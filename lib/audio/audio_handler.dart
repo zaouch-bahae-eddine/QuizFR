@@ -57,6 +57,24 @@ class AppAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         ),
       );
     });
+    _player.currentIndexStream.listen((index) {
+      final q = queue.value;
+      if (index == null || q.isEmpty || index >= q.length) return;
+
+      final item = q[index];
+      final d = _player.duration;
+
+      // Set current media item and attach duration if known
+      mediaItem.add(d == null ? item : item.copyWith(duration: d));
+    });
+
+    _player.durationStream.listen((duration) {
+      final currentMediaItem = mediaItem.value;
+      if (currentMediaItem == null) return;
+
+      mediaItem.add(currentMediaItem.copyWith(duration: duration));
+      print('Media item updated with duration: ${mediaItem.value}');
+    });
   }
 
   void loadAudioPlaylist(int chapterId) {
@@ -84,6 +102,13 @@ class AppAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         snipetUrl:
             'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuLyRmorxtmxnjfe60P4ygPYA214_9MXaSF4W2cjsZTwHUS-oX8e8zIlTbPr9n9YWsIzoyOXY5GFpR-mxtEjkbWZAuUIJd3FGD9nMaT3o&s=10',
       ),
+      Audio(
+        id: '4',
+        title: 'Section 4 Audio',
+        url: 'https://cdn.pixabay.com/audio/2025/11/17/audio_673be1728d.mp3',
+        snipetUrl:
+            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuLyRmorxtmxnjfe60P4ygPYA214_9MXaSF4W2cjsZTwHUS-oX8e8zIlTbPr9n9YWsIzoyOXY5GFpR-mxtEjkbWZAuUIJd3FGD9nMaT3o&s=10',
+      ),
     ];
     _mediaItems.clear();
     _mediaItems.addAll(
@@ -102,45 +127,48 @@ class AppAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   }
 
   @override
-  Future<void> play() {
-    skipToQueueItem(currentPlayedIndex);
-    return _player.play();
+  Future<void> play() async {
+    if (_player.audioSource == null && queue.value.isNotEmpty) {
+      await skipToQueueItem(currentPlayedIndex);
+    }
+    await _player.play();
   }
 
   @override
   Future<void> pause() => _player.pause();
 
   @override
-  Future<void> stop() {
+  Future<void> stop() async {
+    await super.stop();
     currentPlayedIndex = 0;
-    return _player.stop();
+    await _player.stop();
   }
 
   @override
   Future<void> seek(Duration position) => _player.seek(position);
 
   @override
-  Future<void> skipToQueueItem(int i) {
+  Future<void> skipToQueueItem(int i) async {
     currentPlayedIndex = i;
 
-    _player.seek(Duration.zero, index: currentPlayedIndex);
-    mediaItem.add(
-      queue.value[currentPlayedIndex].copyWith(duration: _player.duration),
-    );
-    return Future.value();
+    mediaItem.add(queue.value[currentPlayedIndex]);
+    await _player.seek(Duration.zero, index: currentPlayedIndex);
   }
 
   @override
-  Future<void> skipToNext() {
+  Future<void> skipToNext() async {
+    if (_mediaItems.isEmpty) return;
     currentPlayedIndex = (currentPlayedIndex + 1) % _mediaItems.length;
     return skipToQueueItem(currentPlayedIndex);
   }
 
   @override
-  Future<void> skipToPrevious() {
+  Future<void> skipToPrevious() async {
+    if (_mediaItems.isEmpty) return;
     currentPlayedIndex =
         (currentPlayedIndex - 1 + _mediaItems.length) % _mediaItems.length;
-    return skipToQueueItem(currentPlayedIndex);
+    await skipToQueueItem(currentPlayedIndex);
+    await _player.play();
   }
 
   @override
@@ -151,6 +179,8 @@ class AppAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         final url = item.extras?['url'] as String;
         return AudioSource.uri(Uri.parse(url));
       }).toList(),
+      initialIndex: 0,
+      initialPosition: Duration.zero,
     );
   }
 }
